@@ -23,6 +23,7 @@ Saturday Clinic for the Uninsured · Medical College of Wisconsin
 
 > **Are you trying to print lab labels?** That's a different tool.  
 > → **[SCU Lab Label Tool](https://github.com/JamesSRN/lab-label-printer)** — name, DOB, and date on the small DK-1201 address roll.  
+> **Looking for the clipboard app?** → **[SCU Clipboard Builder](https://github.com/JamesSRN/SCU-Clipboard-Builder-Workspace)** — front desk clipboard packets from the Visit Tracker.  
 > This page is the **Dispensary** tool (medication labels on Hermione, DK-1202 shipping roll).
 
 ---
