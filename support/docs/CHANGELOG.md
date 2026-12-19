@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**Street Medicine labels (separate, never-logged workflow)**
+- New **Street Medicine** tab after 5. Tebra Notes (`BuildStreetMedicineSheet`, run by `SetupWorkbook`). Columns: Drug Name, Dosage, Instructions, Lot #, Expiration, Fill Date, Copies.
+- **Print Street Medicine Labels** (`PrintStreetMedicineLabels`) prints every row with a drug name (Copies blank = 1, 0 = skip, max 20) on the same Brother printer. Rows missing Dosage, Instructions, Lot, or Expiration are skipped and named in the confirm. Blank Fill Date becomes today. Expiration and Fill Date go through `NormalizeExp`.
+- Its label is drawn on a separate hidden sheet, **SM Label Preview** (`BuildSmLabelLayout`, `RenderSmLabel`, `ApplySmLabelPageSetup`): drug name, dosage, directions, EXP / LOT, FILLED. No SCU logo, clinic header, or patient. Same width and fit-to-one-page settings as the SCU label.
+- Nothing in this path calls `LogPrint`, `MarkPrinted`, the CSV archive, the encounter store, or the Tebra builder. No initials prompt.
+- If the Brother is not found, the volunteer picks a printer with the printer-setup dialog, which does not print by itself.
+- **Clear List** (`ClearStreetMedicineList`) empties the tab. The list is not wiped on open or close.
+
 ## v2.5 - 2026-09-26
 
 The workbook title is **Dispensary Tool v2.5** (`APP_VERSION = "2.5"`): the Start Here header, and the small stamp at the bottom of Patient & Input.
