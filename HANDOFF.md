@@ -28,6 +28,7 @@ Five numbered tabs: **1. Patient & Input**, **2. Medications**, **3. Print Label
 - Each Log row has **Print** (1 reprint, not logged again), **Edit** (writes the row and that day's CSV), **Add med** (inserts a new medication for that same patient on the next row and appends it to the CSV), and **Remove**. Those buttons stay on the Log. Typing in a Log cell, or adding a row by hand, writes that day's CSV as well. Closing the workbook does not erase the CSV. Use **Remove** to drop a row from the CSV; deleting the Excel row by hand does not.
 - Tebra notes are built from the Log when that tab is activated. Edit Encounter reloads from the Log.
 - Re-saving an edited encounter stamps Log rows `1`, `1 (v2)`, `1 (v3)`, …
+- **Street Medicine** tab (after Tebra Notes) is a separate workflow for meds filled for the Street Medicine organization. **Print Street Medicine Labels** prints each row on the hidden **SM Label Preview** sheet (no logo, no clinic header, no patient) on the same Brother. It never touches the Log, CSV, encounters, or Tebra notes. Open and close do not clear this tab.
 - On open, patient and meds clear and the Log is kept. On close, patient, meds, **and the Log** clear, then the workbook saves. The day's CSV in `dispense-log/` is the record that survives.
 
 ## What not to break
@@ -37,6 +38,7 @@ Five numbered tabs: **1. Patient & Input**, **2. Medications**, **3. Print Label
 - Edit and Remove on the Log update that row's line in `dispense-log/YYYY-MM-DD.csv`. A hand-edit or a hand-added row does the same (`LogSheetChanged`). The match is timestamp + encounter + medication + lot. If that line is not in the file yet, the row is appended. Do not rewrite the whole CSV. The on-close wipe does not delete the CSV.
 - Anything that writes a Medications cell and needs the result to stick (`ValidateMedications`, `ToggleRowSelect`, `ClearMedArea`) runs with `EnableEvents = False`. `AppReady` turns events back on at the start of the main buttons.
 - The custom `IIf` in this module returns a **String**. Use a real `If` for numbers and flags.
+- `PrintStreetMedicineLabels` and anything under the Street Medicine section must not call `LogPrint`, `MarkPrinted`, `AppendLogRowToDatedCsv`, or write the Log.
 - Do not set `PaperSize`. Fit-to-page (`FitToPagesWide/Tall = 1`) is what keeps Exp/Lot on the label.
 - Sheet event code is injected at **build** time (`InstallMedSheetEvents`, `InstallAutoRefresh`, `InstallTebraAutoRefresh`). Do not paste the old column-15/16 handlers from the setup docs.
 
