@@ -3,9 +3,9 @@
 ## Unreleased
 
 **Street Medicine labels (separate, never-logged workflow)**
-- New **Street Medicine** tab after 5. Tebra Notes (`BuildStreetMedicineSheet`, run by `SetupWorkbook`). Columns: Drug Name, Dosage, Instructions, Lot #, Expiration, Fill Date, Copies.
-- **Print Street Medicine Labels** (`PrintStreetMedicineLabels`) prints every row with a drug name (Copies blank = 1, 0 = skip, max 20) on the same Brother printer. Rows missing Dosage, Instructions, Lot, or Expiration are skipped and named in the confirm. Blank Fill Date becomes today. Expiration and Fill Date go through `NormalizeExp`.
-- Its label is drawn on a separate hidden sheet, **SM Label Preview** (`BuildSmLabelLayout`, `RenderSmLabel`, `ApplySmLabelPageSetup`): drug name, dosage, directions, EXP / LOT, FILLED. No SCU logo, clinic header, or patient. Same width and fit-to-one-page settings as the SCU label.
+- New **Street Medicine** tab after 5. Tebra Notes (`BuildStreetMedicineSheet`, run by `SetupWorkbook`). Columns: Drug Name, Strength, Dosage Form, Quantity, Directions (SIG), Lot #, Expiration, Fill Date, Copies. The tab's top line tells volunteers to enter every request first, batch print, print 2 labels per packet, and not log these meds.
+- **Print Street Medicine Labels** (`PrintStreetMedicineLabels`) prints every row with a drug name (Copies blank = 2, 0 = skip, max 20) on the same Brother printer. Rows missing Strength, Dosage Form, Quantity, Directions, Lot, or Expiration are skipped and named in the confirm. Blank Fill Date becomes today. Expiration and Fill Date go through `NormalizeExp`.
+- Its label is drawn on a separate hidden sheet, **SM Label Preview** (`BuildSmLabelLayout`, `RenderSmLabel`, `ApplySmLabelPageSetup`): the same body as the SCU label (drug + strength; form, Qty, and Filled date; DIRECTIONS (SIG) band; EXP / LOT). No SCU logo, clinic header, patient, or refills. A tab still in the first layout (column B "Dosage") has its rows cleared on rebuild. Same width and fit-to-one-page settings as the SCU label.
 - Nothing in this path calls `LogPrint`, `MarkPrinted`, the CSV archive, the encounter store, or the Tebra builder. No initials prompt.
 - If the Brother is not found, the volunteer picks a printer with the printer-setup dialog, which does not print by itself.
 - **Clear List** (`ClearStreetMedicineList`) empties the tab. The list is not wiped on open or close.
