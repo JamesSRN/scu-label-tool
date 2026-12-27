@@ -36,6 +36,7 @@ Known causes:
 1. `MedParser.bas` has Unix LF line endings instead of Windows CRLF.
 2. The file contains non-ASCII characters.
 3. The file was edited by a tool that changed encoding.
+4. One statement has more than 24 line continuations (` _`). The launcher shows this as "Unknown runtime error" (800A9D00) at the `VBComponents.Import` line; importing by hand (Alt+F11 > File > Import File) shows "Too many line continuations". Split the statement in two.
 
 Fix:
 
