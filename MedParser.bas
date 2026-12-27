@@ -6515,8 +6515,10 @@ Private Sub PlaceSetupHelpSheet()
     If r < 3 Then r = 3
     r = r + 3
 
-    Dim lines As Variant
-    lines = Array( _
+    ' Two Array() statements joined, because VBA allows at most 24 line continuations
+    ' (" _") in one statement.
+    Dim lines As Variant, linesA As Variant, linesB As Variant
+    linesA = Array( _
         "|HOW THIS TOOL WORKS", _
         "This tool turns pasted prescription text into printed medication labels and keeps a", _
         "dispense log for the Saturday Clinic for the Uninsured (SCU) free pharmacy.", _
@@ -6528,7 +6530,8 @@ Private Sub PlaceSetupHelpSheet()
         "   4. Log  -  every printed med is recorded automatically, grouped by patient 'encounter'.", _
         "   5. Tebra Notes  -  a ready-to-paste note per patient, grouped by source.", _
         "   Street Medicine  -  its own tab and label (no logo); never added to the Log.", _
-        "", _
+        "")
+    linesB = Array( _
         "|HOW THE PARSER WORKS", _
         "Clicking PARSE MEDICATIONS splits the pasted text into one medication per row. A new", _
         "medication begins at each 'drug header' line - a line that looks like a drug name +", _
@@ -6542,6 +6545,7 @@ Private Sub PlaceSetupHelpSheet()
         "DOH meds are logged and added to the Tebra note, but you're asked whether to print", _
         "their labels. 'Save for Later' stores a patient to finish later; 'Edit Past Encounter'", _
         "reopens a past one to fix or reprint.")
+    lines = Split(Join(linesA, vbLf) & vbLf & Join(linesB, vbLf), vbLf)
     Dim i As Long, ln As String
     For i = 0 To UBound(lines)
         ln = CStr(lines(i))
