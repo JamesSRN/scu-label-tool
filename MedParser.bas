@@ -201,16 +201,19 @@ Private Const MED_WRAP_FONT As Single = 11
 ' and are NEVER written to the Log, the dispense CSV, encounters, or the Tebra notes.
 Private Const SH_SM        As String = "Street Medicine"
 Private Const SH_SM_LABEL  As String = "SM Label Preview"   ' hidden print surface
-Private Const SM_HDR_ROWS  As Long = 3     ' banner, note, column headers
+Private Const SM_HDR_ROWS  As Long = 3     ' banner, instructions, column headers
 Private Const SM_MAX_ROWS  As Long = 60    ' data rows formatted / cleared
 Private Const SM_C_NAME    As Long = 1     ' Drug Name
-Private Const SM_C_DOSE    As Long = 2     ' Dosage
-Private Const SM_C_SIG     As Long = 3     ' Instructions
-Private Const SM_C_LOT     As Long = 4     ' Lot #
-Private Const SM_C_EXP     As Long = 5     ' Expiration
-Private Const SM_C_FILL    As Long = 6     ' Fill Date
-Private Const SM_C_COPIES  As Long = 7     ' Copies (blank = 1, 0 = skip)
-Private Const SM_C_LAST    As Long = 7
+Private Const SM_C_STR     As Long = 2     ' Strength
+Private Const SM_C_FORM    As Long = 3     ' Dosage Form
+Private Const SM_C_QTY     As Long = 4     ' Quantity
+Private Const SM_C_SIG     As Long = 5     ' Directions (SIG)
+Private Const SM_C_LOT     As Long = 6     ' Lot #
+Private Const SM_C_EXP     As Long = 7     ' Expiration
+Private Const SM_C_FILL    As Long = 8     ' Fill Date
+Private Const SM_C_COPIES  As Long = 9     ' Copies (blank = SM_DEFAULT_COPIES, 0 = skip)
+Private Const SM_C_LAST    As Long = 9
+Private Const SM_DEFAULT_COPIES As Long = 2   ' 2 labels per packet
 Private Const SM_MAX_COPIES As Long = 20
 
 ' ============================================================
@@ -7992,7 +7995,12 @@ Private Sub BuildStreetMedicineSheet()
     ws.Move After:=ThisWorkbook.Sheets(SH_TEBRA)     ' right after 5. Tebra Notes
     ws.Tab.Color = RGB(173, 20, 87)
 
-    ' Rebuild the chrome only. Rows the volunteer typed (row 4 down) are left as they are.
+    ' Rebuild the chrome only. Rows the volunteer typed (row 4 down) are left as they are,
+    ' unless the tab still has the first layout (column B was "Dosage"): those rows would
+    ' land under the wrong headers, so they are cleared.
+    If Trim(CStr(ws.Cells(SM_HDR_ROWS, 2).Value)) = "Dosage" Then
+        ws.Range(ws.Cells(SM_HDR_ROWS + 1, 1), ws.Cells(SM_HDR_ROWS + SM_MAX_ROWS, SM_C_LAST + 1)).Clear
+    End If
     Dim si As Long
     For si = ws.Shapes.Count To 1 Step -1
         ws.Shapes(si).Delete
@@ -8018,22 +8026,25 @@ Private Sub BuildStreetMedicineSheet()
     ' Row 2: how it works
     ws.Range(ws.Cells(2, 1), ws.Cells(2, SM_C_LAST)).Merge
     With ws.Cells(2, 1)
-        .Value = "One row per medication. Every row with a drug name prints (Copies blank = 1, 0 = skip). " & _
-                 "These labels have no SCU logo or patient, and nothing here goes to the Log, the dispense CSV, or the Tebra notes."
+        .Value = "INPUT ALL REQUESTED STREET MEDICINE LABELS BEFORE PRINTING, THEN BATCH PRINT THEM ALL AT ONCE. " & _
+                 "Each requested medication should have 2 labels printed per packet. " & _
+                 "These medications should NOT be logged in SCU's dispensary log."
         .Font.Name = "Arial"
-        .Font.Size = 9
-        .Font.Italic = True
-        .Font.Color = RGB(84, 110, 122)
+        .Font.Size = 10
+        .Font.Bold = True
+        .Font.Color = RGB(136, 14, 79)
         .WrapText = True
         .VerticalAlignment = xlCenter
         .HorizontalAlignment = xlLeft
     End With
-    ws.Rows(2).RowHeight = 30
+    ws.Rows(2).RowHeight = 42
 
     ' Row 3: column headers
     ws.Cells(3, SM_C_NAME).Value = "Drug Name"
-    ws.Cells(3, SM_C_DOSE).Value = "Dosage"
-    ws.Cells(3, SM_C_SIG).Value = "Instructions"
+    ws.Cells(3, SM_C_STR).Value = "Strength"
+    ws.Cells(3, SM_C_FORM).Value = "Dosage Form"
+    ws.Cells(3, SM_C_QTY).Value = "Quantity"
+    ws.Cells(3, SM_C_SIG).Value = "Directions (SIG)"
     ws.Cells(3, SM_C_LOT).Value = "Lot #"
     ws.Cells(3, SM_C_EXP).Value = "Expiration"
     ws.Cells(3, SM_C_FILL).Value = "Fill Date"
@@ -8053,8 +8064,10 @@ Private Sub BuildStreetMedicineSheet()
     ws.Rows(3).RowHeight = 24
 
     ws.Columns(SM_C_NAME).ColumnWidth = 26
-    ws.Columns(SM_C_DOSE).ColumnWidth = 14
-    ws.Columns(SM_C_SIG).ColumnWidth = 46
+    ws.Columns(SM_C_STR).ColumnWidth = 12
+    ws.Columns(SM_C_FORM).ColumnWidth = 13
+    ws.Columns(SM_C_QTY).ColumnWidth = 9
+    ws.Columns(SM_C_SIG).ColumnWidth = 44
     ws.Columns(SM_C_LOT).ColumnWidth = 14
     ws.Columns(SM_C_EXP).ColumnWidth = 12
     ws.Columns(SM_C_FILL).ColumnWidth = 12
@@ -8072,6 +8085,7 @@ Private Sub BuildStreetMedicineSheet()
         .Color = RGB(208, 208, 208)
     End With
     ws.Range(ws.Cells(SM_HDR_ROWS + 1, SM_C_LOT), ws.Cells(SM_HDR_ROWS + SM_MAX_ROWS, SM_C_FILL)).NumberFormat = "@"
+    ws.Range(ws.Cells(SM_HDR_ROWS + 1, SM_C_STR), ws.Cells(SM_HDR_ROWS + SM_MAX_ROWS, SM_C_STR)).NumberFormat = "@"
     ws.Range(ws.Cells(SM_HDR_ROWS + 1, SM_C_SIG), ws.Cells(SM_HDR_ROWS + SM_MAX_ROWS, SM_C_SIG)).WrapText = True
     With ws.Range(ws.Cells(SM_HDR_ROWS + 1, SM_C_COPIES), ws.Cells(SM_HDR_ROWS + SM_MAX_ROWS, SM_C_COPIES))
         .HorizontalAlignment = xlCenter
@@ -8079,7 +8093,7 @@ Private Sub BuildStreetMedicineSheet()
         .Validation.Add Type:=xlValidateWholeNumber, AlertStyle:=xlValidAlertStop, _
             Operator:=xlBetween, Formula1:="0", Formula2:=CStr(SM_MAX_COPIES)
         .Validation.IgnoreBlank = True
-        .Validation.ErrorMessage = "Copies must be a whole number from 0 to " & SM_MAX_COPIES & ". Leave blank for 1."
+        .Validation.ErrorMessage = "Copies must be a whole number from 0 to " & SM_MAX_COPIES & ". Leave blank for " & SM_DEFAULT_COPIES & "."
     End With
 
     ' Buttons to the right of the table.
@@ -8120,14 +8134,13 @@ Private Function EnsureSmLabelSheet(Optional ByVal rebuild As Boolean = False) A
     Set EnsureSmLabelSheet = ws
 End Function
 
-' Street Medicine label, 62 x 100 mm landscape, same width as the SCU label:
-'   row 2   drug name (large)
-'   row 3   dosage
-'   row 5   DIRECTIONS
-'   rows 6-8 instructions (white on black, like the SCU label)
-'   row 10  EXP (left)  /  LOT (right)
-'   row 11  FILLED
-' No logo, no clinic name/address, no patient.
+' Street Medicine label, 62 x 100 mm landscape, same width as the SCU label. It mirrors the
+' body of the SCU label, minus the clinic header, patient row, and refills:
+'   row 2    drug name + strength (large)
+'   row 3    dosage form  .  Qty  (left)        Filled date (right)
+'   row 4    DIRECTIONS (SIG)
+'   rows 5-7 directions (white on black)
+'   row 10   EXP (left)  /  LOT (right)
 Private Sub BuildSmLabelLayout(ws As Worksheet)
     On Error Resume Next
     Dim si As Long
@@ -8141,31 +8154,31 @@ Private Sub BuildSmLabelLayout(ws As Worksheet)
     Call ApplyLabelContentWidth(ws)
 
     ws.Rows(1).RowHeight = 2
-    ws.Rows(2).RowHeight = 26
-    ws.Rows(3).RowHeight = 18
-    ws.Rows(4).RowHeight = 5
-    ws.Rows(5).RowHeight = 11
-    ws.Rows(6).RowHeight = 17
-    ws.Rows(7).RowHeight = 17
-    ws.Rows(8).RowHeight = 17
-    ws.Rows(9).RowHeight = 5
-    ws.Rows(10).RowHeight = 18
-    ws.Rows(11).RowHeight = 16
+    ws.Rows(2).RowHeight = 20
+    ws.Rows(3).RowHeight = 12
+    ws.Rows(4).RowHeight = 10
+    ws.Rows(5).RowHeight = 15
+    ws.Rows(6).RowHeight = 15
+    ws.Rows(7).RowHeight = 15
+    ws.Rows(8).RowHeight = 3
+    ws.Rows(9).RowHeight = 2
+    ws.Rows(10).RowHeight = 15
 
     ws.Range("A2:H2").Merge
-    ws.Range("A3:H3").Merge
-    ws.Range("A5:H5").Merge
-    ws.Range("A6:H8").Merge
+    ws.Range("A3:E3").Merge
+    ws.Range("F3:H3").Merge
+    ws.Range("A4:H4").Merge
+    ws.Range("A5:H7").Merge
     ws.Range("A10:D10").Merge
     ws.Range("E10:H10").Merge
-    ws.Range("A11:H11").Merge
 
-    Call FmtLbl(ws.Cells(2, 1), 16, True, "L", "C")
-    Call FmtLbl(ws.Cells(3, 1), 12, True, "L", "C")
-    Call FmtLbl(ws.Cells(5, 1), 6.5, True, "L", "C")
-    Call FmtLbl(ws.Cells(6, 1), 12, True, "L", "T")
-    ws.Cells(5, 1).Value = "DIRECTIONS"
-    With ws.Range("A6:H8")
+    Call FmtLbl(ws.Cells(2, 1), 14, True, "L", "C")
+    Call FmtLbl(ws.Cells(3, 1), 8, False, "L", "C")
+    Call FmtLbl(ws.Cells(3, 6), 8, False, "R", "C")
+    Call FmtLbl(ws.Cells(4, 1), 6.5, True, "L", "C")
+    Call FmtLbl(ws.Cells(5, 1), 11, True, "L", "T")
+    ws.Cells(4, 1).Value = "DIRECTIONS (SIG)"
+    With ws.Range("A5:H7")
         .Interior.Color = RGB(0, 0, 0)
         .Font.Color = RGB(255, 255, 255)
         .Font.Bold = True
@@ -8174,18 +8187,13 @@ Private Sub BuildSmLabelLayout(ws As Worksheet)
         .HorizontalAlignment = xlLeft
     End With
 
-    With ws.Range("A4:H4").Borders(xlEdgeBottom)
-        .LineStyle = xlContinuous
-        .Weight = xlThin
-        .Color = RGB(0, 0, 0)
-    End With
     With ws.Range("A10:H10").Borders(xlEdgeTop)
         .LineStyle = xlContinuous
         .Weight = xlThin
         .Color = RGB(0, 0, 0)
     End With
 
-    Call RenderSmLabel(ws, "[Drug name]", "[Dosage]", "[Instructions]", "--", "--", "--")
+    Call RenderSmLabel(ws, "[Drug name]", "[Strength]", "[Dosage form]", "--", "[Directions]", "--", "--", "--")
     Call ApplySmLabelPageSetup(ws)
     On Error GoTo 0
 End Sub
@@ -8194,7 +8202,7 @@ Private Sub ApplySmLabelPageSetup(ws As Worksheet)
     ' Same settings as ApplyLabelPageSetup (fit to one page, landscape, no PaperSize),
     ' over the Street Medicine print area.
     With ws.PageSetup
-        .PrintArea = ws.Range("A1:H11").Address
+        .PrintArea = ws.Range("A1:H10").Address
         .LeftMargin = Application.InchesToPoints(0.04)
         .RightMargin = Application.InchesToPoints(0.04)
         .TopMargin = Application.InchesToPoints(0.04)
@@ -8212,65 +8220,67 @@ Private Sub ApplySmLabelPageSetup(ws As Worksheet)
     End With
 End Sub
 
-Private Sub RenderSmLabel(ws As Worksheet, ByVal drug As String, ByVal dose As String, _
-                          ByVal sig As String, ByVal lotv As String, ByVal expv As String, _
-                          ByVal fillv As String)
-    Dim n As Long
-    ws.Cells(2, 1).Value = drug
+Private Sub RenderSmLabel(ws As Worksheet, ByVal drug As String, ByVal strv As String, _
+                          ByVal formv As String, ByVal qtyv As String, ByVal sig As String, _
+                          ByVal lotv As String, ByVal expv As String, ByVal fillv As String)
+    ' Row 2: drug + strength, same sizing/wrapping as the SCU label's med line.
+    Dim medLine As String
+    medLine = drug
+    If strv <> "" Then medLine = medLine & " " & strv
+    ws.Cells(2, 1).Value = medLine
     ws.Cells(2, 1).Font.Bold = True
-    n = Len(drug)
-    If n > MED_WRAP_MAXLEN Then
+    If Len(medLine) > MED_WRAP_MAXLEN Then
         ws.Cells(2, 1).WrapText = True
         ws.Cells(2, 1).Font.Size = MED_WRAP_FONT
         ws.Rows(2).RowHeight = 28
+        ws.Rows(8).RowHeight = 1
+        ws.Rows(9).RowHeight = 1
     Else
         ws.Cells(2, 1).WrapText = False
-        If n <= 20 Then
-            ws.Cells(2, 1).Font.Size = 16
-        ElseIf n <= 26 Then
-            ws.Cells(2, 1).Font.Size = 14
-        ElseIf n <= 32 Then
-            ws.Cells(2, 1).Font.Size = 12
+        ws.Cells(2, 1).Font.Size = MedFontSize(medLine)
+        ws.Rows(2).RowHeight = 20
+        ws.Rows(8).RowHeight = 3
+        ws.Rows(9).RowHeight = 2
+    End If
+
+    ' Row 3: "Inhaler  .  Qty 67" on the left, "Filled 12/27/2026" on the right. No refills.
+    Dim fq As String
+    fq = formv
+    If qtyv <> "" Then
+        If fq <> "" Then
+            fq = fq & "   " & Chr(183) & "   Qty " & qtyv
         Else
-            ws.Cells(2, 1).Font.Size = 11
+            fq = "Qty " & qtyv
         End If
-        ws.Rows(2).RowHeight = 26
     End If
-
-    ws.Cells(3, 1).Value = dose
+    ws.Cells(3, 1).Value = fq
     ws.Cells(3, 1).WrapText = False
-    If Len(dose) <= 30 Then
-        ws.Cells(3, 1).Font.Size = 12
-    Else
-        ws.Cells(3, 1).Font.Size = 10
-    End If
+    ws.Cells(3, 6).Value = "Filled  " & fillv
 
-    ws.Cells(6, 1).Value = sig
-    ws.Cells(6, 1).Font.Color = RGB(255, 255, 255)
-    ws.Cells(6, 1).Font.Bold = True
-    If Len(sig) <= 70 Then
-        ws.Cells(6, 1).Font.Size = 12
-    ElseIf Len(sig) <= 110 Then
-        ws.Cells(6, 1).Font.Size = 11
-    ElseIf Len(sig) <= 150 Then
-        ws.Cells(6, 1).Font.Size = 10
+    ' Rows 5-7: directions, same size steps as the SCU label.
+    ws.Cells(5, 1).Value = sig
+    ws.Cells(5, 1).Font.Color = RGB(255, 255, 255)
+    ws.Cells(5, 1).Font.Bold = True
+    If Len(sig) <= 80 Then
+        ws.Cells(5, 1).Font.Size = 11
+    ElseIf Len(sig) <= 130 Then
+        ws.Cells(5, 1).Font.Size = 10
     Else
-        ws.Cells(6, 1).Font.Size = 9
+        ws.Cells(5, 1).Font.Size = 9
     End If
 
     Call SetMiniValue(ws.Cells(10, 1), "EXP", expv, 12, "L")
     Call SetMiniValue(ws.Cells(10, 5), "LOT", lotv, 12, "R")
-    Call SetMiniValue(ws.Cells(11, 1), "FILLED", fillv, 11, "L")
 End Sub
 
-' Copies for one row: blank or unreadable = 1, capped at SM_MAX_COPIES, 0 = skip.
+' Copies for one row: blank or unreadable = SM_DEFAULT_COPIES (2), capped at SM_MAX_COPIES, 0 = skip.
 Private Function SmCopies(ws As Worksheet, ByVal r As Long) As Long
     Dim s As String, n As Long
     s = Trim(CStr(ws.Cells(r, SM_C_COPIES).Value))
     If s = "" Then
-        n = 1
+        n = SM_DEFAULT_COPIES
     ElseIf Not IsNumeric(s) Then
-        n = 1
+        n = SM_DEFAULT_COPIES
     Else
         n = CLng(Val(s))
         If n < 0 Then n = 0
@@ -8293,7 +8303,8 @@ Public Sub PrintStreetMedicineLabels()
     ' Pass 1: tidy dates, decide which rows print, and build the confirmation text.
     Dim readyRows As String, readyCnt As Long, totalCopies As Long
     Dim listMsg As String, skipMsg As String, shown As Long
-    Dim drug As String, dose As String, sig As String, lotv As String, expv As String, fillv As String
+    Dim drug As String, strv As String, formv As String, qtyv As String
+    Dim sig As String, lotv As String, expv As String, fillv As String
     Dim missing As String, c As Long, ln As String
     readyRows = ""
     readyCnt = 0
@@ -8307,7 +8318,9 @@ Public Sub PrintStreetMedicineLabels()
         If drug <> "" Then
             c = SmCopies(ws, r)
             If c > 0 Then
-                dose = Trim(CStr(ws.Cells(r, SM_C_DOSE).Value))
+                strv = Trim(CStr(ws.Cells(r, SM_C_STR).Value))
+                formv = Trim(CStr(ws.Cells(r, SM_C_FORM).Value))
+                qtyv = Trim(CStr(ws.Cells(r, SM_C_QTY).Value))
                 sig = Trim(CStr(ws.Cells(r, SM_C_SIG).Value))
                 lotv = Trim(CStr(ws.Cells(r, SM_C_LOT).Value))
                 expv = Trim(CStr(ws.Cells(r, SM_C_EXP).Value))
@@ -8324,8 +8337,10 @@ Public Sub PrintStreetMedicineLabels()
                 ws.Cells(r, SM_C_FILL).Value = fillv
 
                 missing = ""
-                If dose = "" Then missing = missing & ", Dosage"
-                If sig = "" Then missing = missing & ", Instructions"
+                If strv = "" Then missing = missing & ", Strength"
+                If formv = "" Then missing = missing & ", Dosage Form"
+                If qtyv = "" Then missing = missing & ", Quantity"
+                If sig = "" Then missing = missing & ", Directions"
                 If lotv = "" Then missing = missing & ", Lot #"
                 If expv = "" Then missing = missing & ", Expiration"
                 If missing <> "" Then
@@ -8335,7 +8350,7 @@ Public Sub PrintStreetMedicineLabels()
                     totalCopies = totalCopies + c
                     readyRows = readyRows & "," & r
                     If shown < 12 Then
-                        ln = "   " & readyCnt & ".  " & drug & "  " & dose & "   (x" & c & ")"
+                        ln = "   " & readyCnt & ".  " & drug & " " & strv & "  " & formv & "  Qty " & qtyv & "   (x" & c & ")"
                         If IsBadExpFormat(expv) Then ln = ln & "   [check Exp: " & expv & "]"
                         listMsg = listMsg & ln & vbCrLf
                         shown = shown + 1
@@ -8353,7 +8368,7 @@ Public Sub PrintStreetMedicineLabels()
                    "Fill in the missing fields:" & vbCrLf & skipMsg, vbExclamation, "Street Medicine"
         Else
             MsgBox "The Street Medicine list is empty." & vbCrLf & _
-                   "Add one row per medication (Drug Name, Dosage, Instructions, Lot #, Expiration).", _
+                   "Add one row per medication (Drug Name, Strength, Dosage Form, Quantity, Directions, Lot #, Expiration).", _
                    vbInformation, "Street Medicine"
         End If
         Exit Sub
@@ -8391,7 +8406,9 @@ Public Sub PrintStreetMedicineLabels()
         r = CLng(parts(i))
         Application.StatusBar = "Printing Street Medicine label " & (i + 1) & " of " & readyCnt & "..."
         Call RenderSmLabel(wsL, Trim(CStr(ws.Cells(r, SM_C_NAME).Value)), _
-                                Trim(CStr(ws.Cells(r, SM_C_DOSE).Value)), _
+                                Trim(CStr(ws.Cells(r, SM_C_STR).Value)), _
+                                Trim(CStr(ws.Cells(r, SM_C_FORM).Value)), _
+                                Trim(CStr(ws.Cells(r, SM_C_QTY).Value)), _
                                 Trim(CStr(ws.Cells(r, SM_C_SIG).Value)), _
                                 Trim(CStr(ws.Cells(r, SM_C_LOT).Value)), _
                                 Trim(CStr(ws.Cells(r, SM_C_EXP).Value)), _

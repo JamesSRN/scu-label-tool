@@ -250,12 +250,12 @@ The notes are built **from the Log** (including any rows you typed or corrected 
 
 Meds we fill for **Street Medicine** go on their own **Street Medicine** tab, right after Tebra Notes. They are **never** added to the Log, the day's dispense CSV, encounters, or the Tebra notes.
 
-1. Type one row per medication: **Drug Name**, **Dosage**, **Instructions**, **Lot #**, **Expiration**, and **Fill Date** (leave Fill Date blank for today).
-2. **Copies** is how many labels that row prints. Blank means 1. Put 0 to keep a row on the list without printing it.
-3. Click **Print Street Medicine Labels**. Check the list in the pop-up, then click **Yes**. A row missing a field is skipped and named in the pop-up.
+1. Enter every requested medication first, one row each: **Drug Name**, **Strength**, **Dosage Form**, **Quantity**, **Directions (SIG)**, **Lot #**, **Expiration**, and **Fill Date** (leave Fill Date blank for today).
+2. **Copies** is how many labels that row prints. Blank means 2 (two labels per packet). Put 0 to keep a row on the list without printing it.
+3. Print them all in one batch: Click **Print Street Medicine Labels**. Check the list in the pop-up, then click **Yes**. A row missing a field is skipped and named in the pop-up.
 4. Click **Clear List** when you are done.
 
-The Street Medicine label prints on the same Brother printer and roll. It shows only the drug name, dosage, instructions, expiration, lot, and fill date. It has **no SCU logo**, no clinic name or address, and no patient name. No initials are asked for.
+The Street Medicine label prints on the same Brother printer and roll. It looks like the lower part of the SCU label: drug name and strength, dosage form and quantity with the fill date on the right, **Directions (SIG)**, then EXP and LOT. It has **no SCU logo**, no clinic name or address, no patient name, and no refills. No initials are asked for.
 
 ---
 
