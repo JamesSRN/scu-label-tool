@@ -360,7 +360,7 @@ Private Sub ApplyZoom85AllSheets()
 End Sub
 
 ' One numbered step block on the Start Here sheet: colored badge + title + wrapped text.
-Private Sub GuideStep(ws As Worksheet, ByVal topRow As Long, ByVal num As Integer, ByVal clr As Long, ByVal title As String, ByVal txt As String)
+Private Sub GuideStep(ws As Worksheet, ByVal topRow As Long, ByVal num As Variant, ByVal clr As Long, ByVal title As String, ByVal txt As String)
     On Error Resume Next
     ws.Range(ws.Cells(topRow, 2), ws.Cells(topRow + 3, 2)).Merge
     With ws.Cells(topRow, 2)
@@ -472,9 +472,12 @@ Private Sub BuildQuickStartSheet()
         "Everything you print is recorded on the '4. Log' tab automatically, grouped by patient visit ('Encounter'), each visit a different color. Nothing to do here - it is your record.")
     Call GuideStep(ws, 25, 5, RGB(0, 131, 143), "Tebra Notes   (teal tab)", _
         "The '5. Tebra Notes' tab builds a ready-to-paste note for each patient, grouped by source. Copy it into Tebra.")
+    ' Street Medicine is a separate workflow, so its badge reads "SM" instead of a step number.
+    Call GuideStep(ws, 30, "SM", RGB(173, 20, 87), "Street Medicine   (magenta tab)  -  separate from SCU", _
+        "The Street Medicine tab should be used to print labels for medications that MCW's Street Medicine team has requested be filled in the Telehealth tracker. These medications are entirely separate from SCU's dispensary, and therefore are not included in any SCU dispensary logs.")
 
-    ws.Range(ws.Cells(31, 2), ws.Cells(31, 8)).Merge
-    With ws.Cells(31, 2)
+    ws.Range(ws.Cells(36, 2), ws.Cells(36, 8)).Merge
+    With ws.Cells(36, 2)
         .Value = "Good to know"
         .Font.Bold = True
         .Font.Size = 11
@@ -489,8 +492,8 @@ Private Sub BuildQuickStartSheet()
         "-   Labels print on the Brother QL-1100c (Hermione) with the DK-1202 (62 x 100 mm) roll.")
     Dim gi As Integer
     For gi = 0 To UBound(gk)
-        ws.Range(ws.Cells(32 + gi, 2), ws.Cells(32 + gi, 8)).Merge
-        With ws.Cells(32 + gi, 2)
+        ws.Range(ws.Cells(37 + gi, 2), ws.Cells(37 + gi, 8)).Merge
+        With ws.Cells(37 + gi, 2)
             .Value = gk(gi)
             .Font.Size = 10
             .Font.Color = RGB(38, 50, 56)
@@ -505,8 +508,8 @@ Private Sub BuildQuickStartSheet()
     ws.Rows(3).RowHeight = 20
     ws.Rows(4).RowHeight = 10
     Dim tops As Variant, ti As Integer, s As Long
-    tops = Array(5, 10, 15, 20, 25)
-    For ti = 0 To 4
+    tops = Array(5, 10, 15, 20, 25, 30)
+    For ti = 0 To 5
         s = tops(ti)
         ws.Rows(s).RowHeight = 16
         ws.Rows(s + 1).RowHeight = 15
@@ -514,14 +517,18 @@ Private Sub BuildQuickStartSheet()
         ws.Rows(s + 3).RowHeight = 15
         ws.Rows(s + 4).RowHeight = 6
     Next ti
-    ws.Rows(30).RowHeight = 8
-    ws.Rows(31).RowHeight = 20
+    ' The Street Medicine text is longer than the other steps: give it a little more room.
+    ws.Rows(31).RowHeight = 18
+    ws.Rows(32).RowHeight = 18
+    ws.Rows(33).RowHeight = 18
+    ws.Rows(35).RowHeight = 8
+    ws.Rows(36).RowHeight = 20
     For gi = 0 To 4
-        ws.Rows(32 + gi).RowHeight = 16
+        ws.Rows(37 + gi).RowHeight = 16
     Next gi
-    ws.Rows(37).RowHeight = 10
+    ws.Rows(42).RowHeight = 10
 
-    Call AddButtonToSheet(ws, "btnGuideStart", "Start here:  go to  1. Patient & Input   >", "GoToInput", 38, 2, 290, 30, RGB(21, 101, 192))
+    Call AddButtonToSheet(ws, "btnGuideStart", "Start here:  go to  1. Patient & Input   >", "GoToInput", 43, 2, 290, 30, RGB(21, 101, 192))
 
     ws.Activate
     ActiveWindow.DisplayGridlines = False
